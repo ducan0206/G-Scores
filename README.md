@@ -4,6 +4,9 @@
 Top 10 thí sinh theo khối thi (A, B, C, D) dựa trên dữ liệu điểm thi THPT Quốc
 gia 2024.
 
+🔗 **Live demo**: [gscores-eta.vercel.app](https://gscores-eta.vercel.app)
+
+🔗 **Backend API**: [g-scores-omus.onrender.com](https://g-scores-omus.onrender.com)
 
 
 | Thành phần | Công nghệ | Nơi deploy |
@@ -155,5 +158,5 @@ npx ts-node prisma/seed.ts
 
 ## Ghi chú
 
-- Backend trên gói Free của Render sẽ tự ngắt sau ~15 phút không có traffic; request đầu tiên sau đó có thể mất 30-60 giây để "đánh thức" lại service.
+- Backend trên gói Free của Render sẽ tự ngắt sau ~15 phút không có traffic; request đầu tiên sau đó có thể mất 30-60 giây để đánh thức lại service.
 - File dữ liệu gốc: `dataset/diem_thi_thpt_2024.csv` (điểm thi THPT Quốc gia 2024).
