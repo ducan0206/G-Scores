@@ -1,0 +1,23 @@
+.state-box {
+  border-radius: var(--radius-md);
+  padding: 28px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.state-box.loading {
+  color: var(--ink-soft);
+  border: 1px dashed var(--border);
+}
+
+.state-box.empty {
+  color: var(--ink-soft);
+  border: 1px dashed var(--border);
+}
+
+.state-box.error {
+  color: var(--red);
+  background: var(--red-tint);
+  border: 1px solid var(--red);
+  font-weight: 600;
+}

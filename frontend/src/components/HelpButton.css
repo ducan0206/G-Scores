@@ -1,0 +1,48 @@
+.help-fab-wrap {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.help-fab {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.help-fab:hover {
+  background: var(--navy-tint);
+}
+
+.help-popover {
+  width: 240px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px -10px rgba(27, 42, 99, 0.35);
+  padding: 16px;
+}
+
+.help-popover h4 {
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.help-popover p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
