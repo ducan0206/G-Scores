@@ -1,65 +1,159 @@
-# G-Scores
+# G-Scores — Tra cứu & Thống kê điểm thi THPT Quốc gia 2024
 
-This is the instruction for web developer intern assignment at [Golden Owl](https://goldenowl.asia). You will build a simple web.
-
-Web template example. Hope you will make it more beautiful !!!
-
-![template example](./screenshots/mockup-ui.png) 
-# Requirements
-1. From the raw data file ([diem_thi_thpt_2024.csv](./dataset/diem_thi_thpt_2024.csv)) save it into the database with the appropriate structure
-
-2. Your application should have at least features in [Must have](#must-have), things in [Nice to have](#nice-to-have) is optional (but yeah, it's attractive if you have).
-
-### Must have:
-- The conversion of raw data into the database must be coded and located in this source code. (**hint**: recommend use migration and seeder)
-- Write a feature to check score from registration number input
-- Write a feature report. There will be 4 levels including: >=8 points, 8 points > && >=6 points, 6 points > && >= 4 points, < 4 points
-    - Statistics of the number of students with scores in the above 4 levels by subjects. (Chart)
-- List top 10 students of group A including (math, physics, chemistry)
-### Nice to have:
-
-- Responsive design (look good on all devices: desktops, tablets & mobile phones).
-- Setup project use Docker.
-- Deploy the application to go live.
-
-# Technical Requirements
-
-### Frontend
-You can use any front-end library/framework like React, Angular, Vue, ... or just simple things with HTML + CSS + Javascript (JQuery).
-- For JS intern use React you need to have: 
-  * React Hooks
-- Fonts (optional);
-  - [https://fonts.google.com/specimen/Rubik?query=Rubik](https://fonts.google.com/specimen/Rubik?query=Rubik)
-- You can use some available interfaces such as: [AdminLTe](https://adminlte.io/), [TailAdmin](https://tailadmin.com/)...
-  
-### Backend: 
-Choose one of your applied back-end libraries/frameworks: Maybe Laravel(PHP), Ruby on Rails, NestJS (NodeJs), Django (Python), unlimited framework... or a structure that you come up with yourselt. 
-- **Mandatory** use of **OOP programming** for managing subjects.
-- Need form validation and logic tightening.
-- For NodeJs, use TypeScript is a plus.
-- Use ORM for interacting with Database.
-- Database: You can use postgreSQL, Mysql, mongoDB... to manage or cache the data. 
-
-### Deployment
-Some providers allow free deployment for the trial version  (note: Maybe some suppliers will update their policies and prices)
-
-- Heroku - https://heroku.com - Deploying Front & Backend
-- Vercel (Zeit) - https://vercel.com - Deploying Front & Backend apps at free of cost
-- Fly - https://fly.io - Deploying Front & Backend apps at free of cost
-- Deta - https://deta.sh - Deploying Node.js and Python apps and APIs. They support most web frameworks like Express, Koa, Flask, and FastAPI. They also provide a very fast and powerful NoSQL database for free.
-- Heliohost - https://heliohost.org - PHP, Ruby on rails, perl, django, java(jsp)
-- `...`
-# Submission
-
-After completing the assignment, please push the source code to remote repository (github/gitlab), then send us the link to your repository.
-
-Don't forget to add `README.md` which includes guide to run your project locally and demo link.
+Ứng dụng web tra cứu điểm thi, xem thống kê phổ điểm theo từng môn, và xếp hạng
+Top 10 thí sinh theo khối thi (A, B, C, D) dựa trên dữ liệu điểm thi THPT Quốc
+gia 2024.
 
 
-**GOOD LUCK!!!**
 
-![Your Code Work](./screenshots/meme.png)
+| Thành phần | Công nghệ | Nơi deploy |
+|---|---|---|
+| Frontend | Vite, React, TypeScript, Axios | Vercel |
+| Backend | NestJS, Prisma ORM | Render |
+| Database | PostgreSQL | Neon |
 
-# Contributors
+## Cấu trúc thư mục
 
-- Edric Cao (from GO)
+```
+G-Scores/
+├── backend/              # NestJS API
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.ts       # Script import CSV vào DB
+│   ├── src/
+│   │   ├── prisma/        # PrismaModule / PrismaService
+│   │   ├── student/       # Module tra cứu, thống kê, top group
+│   │   └── main.ts
+│   ├── prisma.config.ts
+│   └── package.json
+└── frontend/              # Vite + React SPA
+    ├── src/
+    │   ├── api/            # axios client + student.api.ts
+    │   ├── hooks/          # useAllSubjectStatistics, useTopGroup, ...
+    │   ├── pages/          # OverviewPage, LookupPage, ReportPage, TopGroupPage
+    │   └── types/
+    └── package.json
+```
+
+## Tính năng chính
+
+- **Overview**: tổng quan số liệu (tổng thí sinh, số môn, số bài xuất sắc/dưới trung bình) + biểu đồ phổ điểm theo môn
+- **Score Lookup**: tra cứu điểm theo số báo danh (SBD)
+- **Report**: thống kê chi tiết số lượng thí sinh theo từng mức điểm (Excellent ≥8, Good 6-8, Average 4-6, Below Average <4) cho tất cả các môn
+- **Top 10**: bảng xếp hạng 10 thí sinh điểm cao nhất theo khối A/B/C/D
+
+## API Endpoints (Backend)
+
+| Method | Endpoint | Mô tả |
+|---|---|---|
+| GET | `/students/:sbd` | Lấy thông tin điểm thi theo số báo danh |
+| GET | `/students/statistics?subject=<subject>` | Thống kê phổ điểm theo môn |
+| GET | `/students/top/:group` | Top 10 thí sinh theo khối (A, B, C, D) |
+
+`subject` nhận các giá trị: `math`, `literature`, `foreignLanguage`, `physics`, `chemistry`, `biology`, `history`, `geography`, `civicEducation`.
+
+## Chạy dự án ở local
+
+### 1. Yêu cầu
+
+- Node.js (khuyến nghị bản LTS)
+- PostgreSQL (local hoặc dùng chung Neon instance của dự án)
+
+### 2. Backend
+
+```bash
+cd backend
+npm install
+```
+
+Tạo file `.env` trong thư mục `backend/`:
+
+```env
+DATABASE_URL="postgresql://<user>:<password>@<host>/<database>?sslmode=require"
+CORS_ORIGIN=http://localhost:5173
+PORT=3000
+```
+
+Khởi tạo schema và seed dữ liệu:
+
+```bash
+npx prisma generate
+npx prisma migrate deploy
+npx ts-node prisma/seed.ts
+```
+
+Chạy backend (watch mode):
+
+```bash
+npm run start:dev
+```
+
+Backend sẽ chạy tại `http://localhost:3000`.
+
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+```
+
+Tạo file `.env` trong thư mục `frontend/`:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+```
+
+Chạy frontend:
+
+```bash
+npm run dev
+```
+
+Frontend sẽ chạy tại `http://localhost:5173`.
+
+## Biến môi trường
+
+### Backend (`backend/.env`)
+
+| Biến | Mô tả | Ví dụ |
+|---|---|---|
+| `DATABASE_URL` | Connection string PostgreSQL | `postgresql://user:pass@host/db?sslmode=require` |
+| `CORS_ORIGIN` | Danh sách origin được phép gọi API (phân cách bằng dấu phẩy nếu nhiều) | `http://localhost:5173,https://gscores-eta.vercel.app` |
+| `PORT` | Port chạy server | `3000` (Render tự set khi deploy) |
+
+### Frontend (`frontend/.env`)
+
+| Biến | Mô tả | Ví dụ |
+|---|---|---|
+| `VITE_API_BASE_URL` | Địa chỉ backend API | `https://g-scores-omus.onrender.com` |
+
+Biến `VITE_*` được nhúng vào code tại **thời điểm build**. Khi thay đổi giá trị trên Vercel, cần **redeploy lại** (không bỏ Build Cache) để thay đổi có hiệu lực.
+
+## Deploy production
+
+### Backend — Render
+
+- **Root Directory**: `backend`
+- **Build Command**: `npm install && npm run build`
+- **Start Command**: `npx prisma migrate deploy && node dist/src/main`
+- **Environment Variables**: `DATABASE_URL`, `CORS_ORIGIN`
+
+### Frontend — Vercel
+
+- **Root Directory**: `frontend`
+- **Framework Preset**: Vite (tự nhận diện)
+- **Environment Variables**: `VITE_API_BASE_URL` (nhớ tick môi trường **Production**)
+
+### Database — Neon (PostgreSQL)
+
+Seed dữ liệu vào Neon chỉ cần chạy 1 lần từ máy local, nhắm `.env` vào đúng connection string Neon:
+
+```bash
+npx ts-node prisma/seed.ts
+```
+
+## Ghi chú
+
+- Backend trên gói Free của Render sẽ tự ngắt sau ~15 phút không có traffic; request đầu tiên sau đó có thể mất 30-60 giây để "đánh thức" lại service.
+- File dữ liệu gốc: `dataset/diem_thi_thpt_2024.csv` (điểm thi THPT Quốc gia 2024).
